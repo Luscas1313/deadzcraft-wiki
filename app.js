@@ -12,7 +12,7 @@
     tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], luas: ["Luas", "Moons"], armas: ["Armas", "Weapons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], comercio: ["Comércio", "Traders"], guia: ["Guia", "Guide"] },
     type: { common: ["Comum", "Common"], armor: ["Blindado", "Armored"], brute: ["Bruto", "Brute"], rad: ["Radioativo", "Radioactive"], special: ["Especial", "Special"], below: ["Subterrâneo", "Underground"], boss: ["Chefe", "Boss"] },
     rank: { common: ["Comum", "Common"], uncommon: ["Incomum", "Uncommon"], rare: ["Raro", "Rare"], epic: ["Épico", "Epic"], legendary: ["Lendário", "Legendary"] },
-    cat: { guns: ["Armas de fogo", "Firearms"], melee: ["Armas brancas", "Melee"], ammo: ["Munição e acessórios", "Ammo and attachments"], parts: ["Peças de arma", "Gun parts"], wear: ["Roupas e mochilas", "Clothing and bags"], supplies: ["Comida, remédio e ferramentas", "Food, medicine and tools"], farm: ["Horta e cozinha", "Farm and kitchen"], blocks: ["Blocos e móveis", "Blocks and furniture"], other: ["Outros", "Other"] },
+    cat: { guns: ["Armas de fogo", "Firearms"], melee: ["Armas brancas", "Melee"], ammo: ["Munição e acessórios", "Ammo and attachments"], parts: ["Peças de arma e de carro", "Gun and car parts"], wear: ["Roupas e mochilas", "Clothing and bags"], supplies: ["Comida, remédio e ferramentas", "Food, medicine and tools"], farm: ["Horta e cozinha", "Farm and kitchen"], blocks: ["Blocos e móveis", "Blocks and furniture"], other: ["Outros", "Other"] },
     cls: { pistol: ["Pistolas", "Pistols"], smg: ["Submetralhadoras", "Submachine guns"], rifle: ["Fuzis", "Rifles"], shotgun: ["Escopetas", "Shotguns"], sniper: ["Precisão", "Precision"], lmg: ["Metralhadoras", "Machine guns"], heavy: ["Pesadas", "Heavy"], melee: ["Armas brancas", "Melee"] },
     at: { craft: ["Mesa de trabalho", "Crafting table"], bench: ["Bancada de armas", "Gun bench"], furnace: ["Fornalha", "Furnace"], smoker: ["Defumador", "Smoker"], campfire: ["Fogueira", "Campfire"] },
     page: { guns: ["Armas", "Guns"], parts: ["Peças", "Parts"], extras: ["Acessórios", "Attachments"], ammo: ["Munição", "Ammo"] },
@@ -25,7 +25,7 @@
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", DISCORD = "https://discord.gg/Am4XJ73Thz", MAIL = "deadzcraft.mod@gmail.com", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=69a`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=69b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
