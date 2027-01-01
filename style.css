@@ -46,6 +46,7 @@ nav a{flex:none;padding:10px 12px 12px;text-decoration:none;font:600 20px/1 "Bar
 
 /* pokédex */
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:12px}
+.sep{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;font-size:30px;margin:22px 0 2px;padding-bottom:8px;border-bottom:4px solid var(--c)}.sep:first-child{margin-top:4px}.sep small{font:500 17px/1 Barlow,sans-serif;color:var(--soft)}
 .mon{position:relative;text-decoration:none;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--c),#fff 16%),var(--c) 55%,color-mix(in srgb,var(--c),#000 42%));display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:168px 262px}
 .mon img{width:100%;height:auto;aspect-ratio:3/3.6;object-fit:contain;padding-top:12px;transition:translate .2s}.mon:hover img{translate:0 -5px}
 .mon .no{position:absolute;top:8px;left:10px;font:700 17px/1 "Barlow Condensed",sans-serif;opacity:.8}.mon .ok{position:absolute;top:6px;right:9px;font-weight:700}

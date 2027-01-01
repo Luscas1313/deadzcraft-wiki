@@ -25,7 +25,7 @@
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63c`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63d`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
@@ -83,8 +83,9 @@
       <p class="gap" style="color:var(--soft)">${X("Os nomes dos moradores comuns foram dados pela wiki; no jogo todos se chamam Infectado.", "Common residents were named by the wiki; in game they are all called Infected.")}</p></div>`, u("tabs", "infectados"));
       $("#by").value = S.by;
       const draw = () => {
-        const q = plain(S.q), r = mobs.filter(m => (!S.type || m.type === S.type) && (!S.left || !seen.has(m.n)) && (!q || plain(m.name.join(" ") + " " + mobNo(m)).includes(q))).sort((a, b) => S.by === "n" ? a.n - b.n : (S.by === "speed" ? top(b) - top(a) : b[S.by] - a[S.by]) || a.n - b.n);
-        $("#dex").innerHTML = r.map(m => `<a class="mon ${m.type}" href="#infectado-${mobNo(m)}"><span class="no">${mobNo(m)}</span>${seen.has(m.n) ? `<span class="ok" title="${X("Já vi", "Seen")}">✓</span>` : ""}<img src="img/mob/${m.id}.webp" alt="" loading="lazy" width="300" height="400"><div><h3>${t(m.name)}</h3><small>${X("Vida", "Health")} ${m.hp}</small></div></a>`).join("") || `<p class="none">${X("Nenhum com esse filtro.", "None with this filter.")}</p>`;
+        const q = plain(S.q), r = mobs.filter(m => (!S.type || m.type === S.type) && (!S.left || !seen.has(m.k)) && (!q || plain(m.name.join(" ") + " " + mobNo(m)).includes(q))).sort((a, b) => S.by === "n" ? a.n - b.n : (S.by === "speed" ? top(b) - top(a) : b[S.by] - a[S.by]) || a.n - b.n);
+        const split = S.by === "n" && !S.type, count = k => r.filter(m => m.type === k).length;
+        $("#dex").innerHTML = r.map((m, i) => `${split && m.type !== r[i - 1]?.type ? `<h2 class="sep ${m.type}">${u("type", m.type)} <small>${count(m.type)}</small></h2>` : ""}<a class="mon ${m.type}" href="#infectado-${mobNo(m)}"><span class="no">${mobNo(m)}</span>${seen.has(m.k) ? `<span class="ok" title="${X("Já vi", "Seen")}">✓</span>` : ""}<img src="img/mob/${m.id}.webp" alt="" loading="lazy" width="300" height="400"><div><h3>${t(m.name)}</h3><small>${X("Vida", "Health")} ${m.hp}</small></div></a>`).join("") || `<p class="none">${X("Nenhum com esse filtro.", "None with this filter.")}</p>`;
         $("#vi").textContent = X(`Você já marcou ${seen.size} de ${mobs.length}.`, `You have marked ${seen.size} of ${mobs.length}.`);
       };
       const top = m => m.runs === 3 || m.runs === 2 || m.runs === 1 ? .34 : m.speed;
@@ -102,17 +103,17 @@
       <div><div class="stage"><img src="img/mob/${m.id}.webp" alt="${t(m.name)}"><canvas id="c3" tabindex="0" aria-label="${X("Modelo 3D. Arraste para girar", "3D model. Drag to rotate")}" hidden></canvas></div><div class="under" id="under"></div></div>
       <div class="info"><span class="no">${mobNo(m)}</span><h1>${t(m.name)}</h1><ul class="tags"><li>${u("type", m.type)}</li>${m.type !== "boss" && s.name && m.sp !== "walker" && s.name[0] !== m.name[0] ? `<li>${t(s.name)}</li>` : ""}${m.boss ? "" : `<li>${u("runs", m.runs)}</li>`}${m.strong ? `<li>${X("Fora das bases, só perto do dia 10", "Outside bases, only from about day 10")}</li>` : ""}</ul>
       ${bar(X("Vida", "Health"), m.hp, m.type === "boss" ? 800 : 200)}${m.helmet ? bar(X("Capacete", "Helmet"), m.helmet, m.boss ? 900 : 130) : ""}${m.vest ? bar(X("Colete", "Vest"), m.vest, m.boss ? 900 : 130) : ""}${bar(X("Golpe", "Attack"), m.hit, 15)}${bar(X("Velocidade", "Speed"), fast, .34, fast >= .34 ? X("Corre", "Runs") : fast >= .22 ? X("Normal", "Normal") : X("Lento", "Slow"))}${m.hold ? bar(X("Firmeza", "Steadiness"), m.hold * 100, 100, Math.round(m.hold * 100) + "%") : ""}
-      <button type="button" class="chip" id="seen" aria-pressed="${seen.has(m.n)}">${X("Já vi esse", "I have seen this one")}</button></div></div></div>
+      <button type="button" class="chip" id="seen" aria-pressed="${seen.has(m.k)}">${X("Já vi esse", "I have seen this one")}</button></div></div></div>
       <div class="wrap"><dl class="weak">${fact(s, ["weak", "kill", "need", "care"])}</dl>
       <div class="cols"><section><h2>${X("Como ele é", "What it is like")}</h2>${para(s.body)}</section>
       <section style="margin:0"><h2>${X("Onde aparece", "Where it appears")}</h2><div class="links">${m.where.map(w => `<span class="tag" style="background:var(--panel)">${t(w)}</span>`).join("")}</div></section></div>
       ${m.wears.length ? `<section><h2>${X("Roupa que dá para tirar dele", "Clothes you can take")}</h2><p>${X("Três em cada dez corpos ainda têm roupa que presta, sempre bem gasta.", "Three in ten bodies still have usable clothes, always well worn.")}</p><div class="links">${m.wears.map(w => slot(w)).join("")}</div></section>` : ""}
       ${B ? `<section><h2>${X("No bolso", "In the pockets")}</h2><p>${m.boss ? X("O corpo do chefe sempre tem coisa. O que mais chama atenção:", "A boss body always has loot. The highlights:") : X("Um em cada cinco corpos tem algo no bolso. ", "One in five bodies has something in the pockets. ") + (m.body === "civilian" ? X("O que mais aparece:", "The most common finds:") : X("O que esse tipo traz mais que os outros:", "What this type carries more than others:"))}</p><div class="links">${B.map(([k]) => slot(k)).join("")}</div></section>` : ""}</div>`, t(m.name));
-      $("#seen").onclick = e => { seen.has(m.n) ? seen.delete(m.n) : seen.add(m.n); store.set("seen", [...seen]); e.target.setAttribute("aria-pressed", seen.has(m.n)); };
+      $("#seen").onclick = e => { seen.has(m.k) ? seen.delete(m.k) : seen.add(m.k); store.set("seen", [...seen]); e.target.setAttribute("aria-pressed", seen.has(m.k)); };
       const mesh = await get("meshes").catch(() => null), c = $("#c3"); if (!mesh || !c) return;
       const V = new View3D(c); if (V.off) return; view3d = V;
       
-      const o = { seed: m.n, brute: m.type === "brute" || m.boss === "colossus", run: m.runs === 3 ? 1 : 0, scream: m.sp === "screamer" ? .8 : 0, angry: m.type === "boss" ? .5 : m.runs === 3 ? .5 : .3 }; let tone = m.tones[0];
+      const o = { seed: m.k, brute: m.type === "brute" || m.boss === "colossus", run: m.runs === 3 ? 1 : 0, scream: m.sp === "screamer" ? .8 : 0, angry: m.type === "boss" ? .5 : m.runs === 3 ? .5 : .3 }; let tone = m.tones[0];
       const put = async () => { if (await V.show(mesh[m.art], `mesh/${m.id}.png`, m.tones.length + 1, o).catch(() => false)) { c.hidden = false; $(".stage>img")?.remove(); } };
       const ui = () => { $("#under").innerHTML = (m.tones.length > 1 ? m.tones.map(n => `<button type="button" data-t="${n}" aria-pressed="${n === tone}">${u("tone", n)}</button>`).join("") : "") + `<button type="button" id="walk" aria-pressed="${V.moving}">${V.moving ? X("Parar", "Pause") : X("Andar", "Walk")}</button>`; $$("[data-t]").forEach(b => b.onclick = () => { tone = +b.dataset.t; V.pick = m.tones.indexOf(tone); V.kick(); ui(); }); $("#walk").onclick = () => { V.moving = V.spin = !V.moving; V.kick(); ui(); }; };
       await put(); if (view3d === V && $("#under")) ui();
