@@ -24,7 +24,8 @@
     runs: [["Nunca corre", "Never runs"], ["Alguns correm", "Some run"], ["Investida", "Charges"], ["Corre no ataque", "Sprints to attack"]],
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63c`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
@@ -55,6 +56,7 @@
       const f = [[mobs.length, X("infectados", "infected")], [42, X("armas de fogo", "firearms")], [D.items.items.length, X("itens", "items")], [D.missions.missions.length, X("missões", "missions")], [5, X("luas", "moons")]];
       const door = (h, n, s, body, c = "") => `<a class="door ${c}" href="#${h}">${body}<div><h2>${u("tabs", n)}</h2><span>${s}</span></div></a>`, img = (p) => `<img src="img/${p}.webp" alt="" loading="lazy">`;
       show(`<div class="hero"><div class="wrap"><img src="img/logo.webp" alt="Dead Z Craft" width="420" height="279"><p>${X("Tudo sobre o mod de sobrevivência zumbi: cada infectado, cada arma e cada lua, com os números tirados do próprio jogo.", "Everything about the zombie survival mod: every infected, every gun and every moon, with numbers taken from the game itself.")}</p>
+      <p class="dl"><a class="get big" href="${SITE}" target="_blank" rel="noopener"><img src="img/curseforge.svg" alt="" width="34" height="34"><span>${X("Baixar no CurseForge", "Download on CurseForge")}</span></a>${PENDING ? `<small>${X("O mod está em análise no CurseForge. A página abre assim que for aprovado.", "The mod is under review on CurseForge. The page opens as soon as it is approved.")}</small>` : ""}</p>
       <ul class="facts">${f.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div></div>
       <div class="wrap"><div class="doors">
       ${door("infectados", "infectados", X("Vida, fraqueza e modelo 3D", "Health, weakness and 3D model"), img("mob/160") + img("mob/56") + img("mob/21"), "trio special")}
@@ -221,7 +223,7 @@
   }
   function language() {
     document.documentElement.lang = l ? "en" : "pt-BR"; $("#lang-en").setAttribute("aria-pressed", l === 1); $("#lang-pt").setAttribute("aria-pressed", l === 0);
-    const b = $("#busca"); b.placeholder = X("Procurar na wiki", "Search the wiki"); b.setAttribute("aria-label", b.placeholder); $(".skip").textContent = X("Pular para o conteúdo", "Skip to content");
+    const b = $("#busca"); b.placeholder = X("Procurar na wiki", "Search the wiki"); b.setAttribute("aria-label", b.placeholder); $("#baixar span").textContent = X("Baixar o mod", "Download"); $("#baixar").setAttribute("aria-label", X("Baixar o mod no CurseForge", "Download the mod on CurseForge")); $(".skip").textContent = X("Pular para o conteúdo", "Skip to content");
     $("#pe").innerHTML = `<div class="wrap"><p>${X("Dead Z Craft foi criado por Luscas1313 e Guizo. Esta wiki segue a versão 3.0.0-beta63, para Minecraft 26.2 com Fabric. Os números vêm do código do mod com as opções de fábrica; a dificuldade e o menu do mod mudam alguns deles.", "Dead Z Craft was created by Luscas1313 and Guizo. This wiki follows version 3.0.0-beta63, for Minecraft 26.2 with Fabric. Numbers come from the mod's code with default settings; difficulty and the mod menu change some of them.")}</p><p>${X("Os retratos dos infectados e de alguns lugares são feitos com os modelos do próprio mod. No jogo a luz é diferente. Os ícones de itens do Minecraft são da Mojang.", "Portraits of the infected and some places are rendered from the mod's own models. Lighting in game is different. Minecraft item icons belong to Mojang.")}</p><p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>`;
   }
   for (const [id, v] of [["#lang-en", 1], ["#lang-pt", 0]]) $(id).onclick = () => { l = v; store.set("lang", l); language(); first = true; route(); };

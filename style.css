@@ -97,9 +97,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px
 .book dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:10px}
 footer{background:var(--deep);margin-top:40px}footer .wrap{padding-block:30px}footer p{max-width:90ch;font-size:15px;margin-bottom:8px}
 
+/* botão do CurseForge, na cor deles */
+.get{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border-radius:6px;background:#f16436;color:#1b1215;text-decoration:none;font-weight:600;white-space:nowrap;flex:none}.get:hover{background:#ff7d52}
+.get.big{min-height:60px;font-size:22px;padding:0 26px 0 18px;gap:12px}.hero .get img{width:34px;margin:0}.hero .dl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;max-width:none;margin:0}.dl small{font-size:16px;max-width:36ch;color:#f3e6e0}
 @media(max-width:860px){.sheet,.place,.itop{grid-template-columns:minmax(0,1fr)}.stage{min-height:360px}.gun{grid-template-columns:110px minmax(0,1fr) minmax(0,1fr)}.gun .t{grid-column:2/-1}.gun .m:nth-of-type(n){grid-column:auto}.gun .p{grid-row:span 1}.book{grid-template-columns:minmax(0,1fr)}.book aside{position:static;display:flex;overflow-x:auto}.book aside a{flex:none;background:var(--panel)}}
-@media(max-width:600px){body{font-size:16px}.bar{flex-wrap:wrap;gap:8px}.find{order:3;flex-basis:100%;max-width:none}.lang{margin-left:auto}html{scroll-padding-top:170px}.stat{grid-template-columns:92px 1fr 78px}.waves{gap:3px}.waves div{font-size:13px}.gun{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gun .p{grid-column:1/-1;place-items:start}.gun .t{grid-column:1/-1}.door{height:150px}.dex{gap:8px}}
+@media(max-width:600px){body{font-size:16px}.bar{flex-wrap:wrap;gap:8px}.find{order:3;flex-basis:100%;max-width:none}.get{margin-left:auto;padding:0 9px}.bar .get span{display:none}.brand{font-size:21px}.get.big{margin:0}html{scroll-padding-top:170px}.stat{grid-template-columns:92px 1fr 78px}.waves{gap:3px}.waves div{font-size:13px}.gun{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gun .p{grid-column:1/-1;place-items:start}.gun .t{grid-column:1/-1}.door{height:150px}.dex{gap:8px}}
 .ic,.gp{display:block;width:64px;aspect-ratio:1;background:url(img/items.webp) 0 0/2400% auto}.gp{width:100%;max-width:150px;aspect-ratio:5/2;background:url(img/guns.webp) 0 0/800% auto}
 .slot .ic{width:52px}.itop .pic .ic{width:170px}.itop .pic .gp{width:92%;max-width:none}#achados .ic{width:40px}.door.guns .gp{position:absolute;max-width:none;width:78%;left:11%;top:26px}.cols+section{margin-top:40px}
 .ic.mc{background-image:url(img/mine.webp);background-size:1200% auto}
 .slot .ic.mc{width:46px}
+@media(max-width:400px){.brand{font-size:19px;gap:7px}.brand img{width:30px;height:30px}.lang button{min-width:38px}}
