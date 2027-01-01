@@ -101,3 +101,5 @@ footer{background:var(--deep);margin-top:40px}footer .wrap{padding-block:30px}fo
 @media(max-width:600px){body{font-size:16px}.bar{flex-wrap:wrap;gap:8px}.find{order:3;flex-basis:100%;max-width:none}.lang{margin-left:auto}html{scroll-padding-top:170px}.stat{grid-template-columns:92px 1fr 78px}.waves{gap:3px}.waves div{font-size:13px}.gun{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gun .p{grid-column:1/-1;place-items:start}.gun .t{grid-column:1/-1}.door{height:150px}.dex{gap:8px}}
 .ic,.gp{display:block;width:64px;aspect-ratio:1;background:url(img/items.webp) 0 0/2400% auto}.gp{width:100%;max-width:150px;aspect-ratio:5/2;background:url(img/guns.webp) 0 0/800% auto}
 .slot .ic{width:52px}.itop .pic .ic{width:170px}.itop .pic .gp{width:92%;max-width:none}#achados .ic{width:40px}.door.guns .gp{position:absolute;max-width:none;width:78%;left:11%;top:26px}.cols+section{margin-top:40px}
+.ic.mc{background-image:url(img/mine.webp);background-size:1200% auto}
+.slot .ic.mc{width:46px}

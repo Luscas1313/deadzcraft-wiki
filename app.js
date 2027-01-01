@@ -24,14 +24,14 @@
     runs: [["Nunca corre", "Never runs"], ["Alguns correm", "Some run"], ["Investida", "Charges"], ["Corre no ataque", "Sprints to attack"]],
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
   const sprite = (n, cols, rows, c) => `<span class="${c}" style="background-position:${n % cols / (cols - 1) * 100}% ${(n / cols | 0) / Math.max(1, rows - 1) * 100}%"></span>`;
-  const pic = id => sprite(item[id].at, 24, Math.ceil(D.items.items.length / 24), "ic"), gunPic = id => sprite(D.guns.guns.indexOf(gun[id]), 8, Math.ceil(D.guns.guns.length / 8), "gp");
+  const pic = id => sprite(item[id].at, 24, Math.ceil(D.items.items.length / 24), "ic"), mine = id => { const k = D.items.mine?.[id] ?? D.items.mine?.["minecraft:" + id]; return typeof k === "string" ? pic(k) : k == null ? "" : sprite(k, 12, Math.ceil((Math.max(...Object.values(D.items.mine).filter(Number.isInteger)) + 1) / 12), "ic mc"); }, gunPic = id => sprite(D.guns.guns.indexOf(gun[id]), 8, Math.ceil(D.guns.guns.length / 8), "gp");
   const nameOf = id => item[id] ? item[id].name : D.items.names[id] || D.items.names["minecraft:" + id] || [id, id];
-  const slot = (id, n) => { const h = link(id), a = t(nameOf(id)), b = n > 1 ? `<b>${n}</b>` : ""; return h ? `<a class="slot" href="${h}" title="${a}" aria-label="${a}">${pic(id)}${b}</a>` : `<span class="slot" title="${a}">${a}${b}</span>`; };
+  const slot = (id, n) => { const h = link(id), a = t(nameOf(id)), b = n > 1 ? `<b>${n}</b>` : ""; return h ? `<a class="slot" href="${h}" title="${a}" aria-label="${a}">${pic(id)}${b}</a>` : `<span class="slot" role="img" title="${a}" aria-label="${a}">${mine(id) || a}${b}</span>`; };
   const fact = (o, keys) => keys.filter(k => o[k]).map(k => `<div><dt>${t(D.guide.fact[k])}</dt><dd>${t(o[k])}</dd></div>`).join("");
   const bar = (name, v, max, txt = num(v)) => `<div class="stat"><span>${name}</span><u><i style="width:${Math.min(100, v / max * 100)}%"></i></u><b>${txt}</b></div>`;
   const stop = () => { view3d?.stop(); view3d = null; };
@@ -222,7 +222,7 @@
   function language() {
     document.documentElement.lang = l ? "en" : "pt-BR"; $("#lang-en").setAttribute("aria-pressed", l === 1); $("#lang-pt").setAttribute("aria-pressed", l === 0);
     const b = $("#busca"); b.placeholder = X("Procurar na wiki", "Search the wiki"); b.setAttribute("aria-label", b.placeholder); $(".skip").textContent = X("Pular para o conteúdo", "Skip to content");
-    $("#pe").innerHTML = `<div class="wrap"><p>${X("Dead Z Craft foi criado por Luscas1313 e Guizo. Esta wiki segue a versão 3.0.0-beta63, para Minecraft 26.2 com Fabric. Os números vêm do código do mod com as opções de fábrica; a dificuldade e o menu do mod mudam alguns deles.", "Dead Z Craft was created by Luscas1313 and Guizo. This wiki follows version 3.0.0-beta63, for Minecraft 26.2 with Fabric. Numbers come from the mod's code with default settings; difficulty and the mod menu change some of them.")}</p><p>${X("Os retratos dos infectados e de alguns lugares são feitos com os modelos do próprio mod. No jogo a luz é diferente.", "Portraits of the infected and some places are rendered from the mod's own models. Lighting in game is different.")}</p><p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>`;
+    $("#pe").innerHTML = `<div class="wrap"><p>${X("Dead Z Craft foi criado por Luscas1313 e Guizo. Esta wiki segue a versão 3.0.0-beta63, para Minecraft 26.2 com Fabric. Os números vêm do código do mod com as opções de fábrica; a dificuldade e o menu do mod mudam alguns deles.", "Dead Z Craft was created by Luscas1313 and Guizo. This wiki follows version 3.0.0-beta63, for Minecraft 26.2 with Fabric. Numbers come from the mod's code with default settings; difficulty and the mod menu change some of them.")}</p><p>${X("Os retratos dos infectados e de alguns lugares são feitos com os modelos do próprio mod. No jogo a luz é diferente. Os ícones de itens do Minecraft são da Mojang.", "Portraits of the infected and some places are rendered from the mod's own models. Lighting in game is different. Minecraft item icons belong to Mojang.")}</p><p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>`;
   }
   for (const [id, v] of [["#lang-en", 1], ["#lang-pt", 0]]) $(id).onclick = () => { l = v; store.set("lang", l); language(); first = true; route(); };
   const box = $("#achados"), inp = $("#busca");
