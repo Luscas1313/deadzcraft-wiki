@@ -25,7 +25,7 @@
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", DISCORD = "https://discord.gg/Am4XJ73Thz", MAIL = "deadzcraft.mod@gmail.com", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63f`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=63g`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
@@ -182,8 +182,8 @@
     },
 
     async lugares() {
-      await get("guide"); const has = { sewer: 0 };
-      show(`<div class="wrap"><h1>${u("tabs", "lugares")}</h1>${D.guide.places.map(p => `<article class="place ${has[p.id] === 0 ? "solo" : ""}" id="p-${p.id}">${has[p.id] === 0 ? "" : `<img src="img/place/${p.id}.webp" alt="" loading="lazy">`}<div><h2>${t(p.name)}</h2>${para(p.body)}<dl>${fact(p, ["loot", "need", "care"])}</dl></div></article>`).join("")}</div>`, u("tabs", "lugares"));
+      await get("guide"); 
+      show(`<div class="wrap"><h1>${u("tabs", "lugares")}</h1>${D.guide.places.map(p => `<article class="place" id="p-${p.id}"><img src="img/place/${p.id}.webp" alt="${t(p.name)}" loading="lazy"><div><h2>${t(p.name)}</h2>${para(p.body)}<dl>${fact(p, ["loot", "need", "care"])}</dl></div></article>`).join("")}</div>`, u("tabs", "lugares"));
     },
 
     async missoes() {
