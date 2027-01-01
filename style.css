@@ -110,3 +110,5 @@ footer{background:var(--deep);margin-top:40px}footer .wrap{padding-block:30px}fo
 .slot .ic.mc{width:46px}
 @media(max-width:400px){.brand{font-size:19px;gap:7px}.brand img{width:30px;height:30px}.lang button{min-width:38px}}
 @media(max-width:900px){.bar .dc span{display:none}.bar .dc{padding:0 9px}}@media(max-width:600px){.bar .dc{display:none}}@media(max-width:400px){.falar .get{width:100%;white-space:normal;overflow-wrap:anywhere}}
+
+.use{margin:20px 0 14px;padding:14px 18px 16px;border-left:3px solid var(--red,#b5302a);background:rgba(255,255,255,.04)}.use h2{font-size:20px;margin:0 0 6px}.use p{font-size:18px;line-height:1.5;margin:0}.how{color:var(--soft);font-size:16px}
