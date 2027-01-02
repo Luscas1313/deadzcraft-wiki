@@ -25,7 +25,7 @@
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", DISCORD = "https://discord.gg/Am4XJ73Thz", MAIL = "deadzcraft.mod@gmail.com", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=71`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=71b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
