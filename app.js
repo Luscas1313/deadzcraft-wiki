@@ -9,7 +9,7 @@
   const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const num = n => n.toLocaleString(l ? "en-US" : "pt-BR");
   const U = {
-    tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], luas: ["Luas", "Moons"], armas: ["Armas", "Weapons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], comercio: ["Comércio", "Traders"], guia: ["Guia", "Guide"] },
+    tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], luas: ["Luas", "Moons"], armas: ["Armas", "Weapons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], comercio: ["Comércio", "Traders"], guia: ["Guia", "Guide"], atualizacoes: ["Atualizações", "Updates"] },
     type: { common: ["Comum", "Common"], armor: ["Blindado", "Armored"], brute: ["Bruto", "Brute"], rad: ["Radioativo", "Radioactive"], special: ["Especial", "Special"], below: ["Subterrâneo", "Underground"], boss: ["Chefe", "Boss"] },
     rank: { common: ["Comum", "Common"], uncommon: ["Incomum", "Uncommon"], rare: ["Raro", "Rare"], epic: ["Épico", "Epic"], legendary: ["Lendário", "Legendary"] },
     cat: { guns: ["Armas de fogo", "Firearms"], melee: ["Armas brancas", "Melee"], ammo: ["Munição e acessórios", "Ammo and attachments"], parts: ["Peças de arma e de carro", "Gun and car parts"], wear: ["Roupas e mochilas", "Clothing and bags"], supplies: ["Comida, remédio e ferramentas", "Food, medicine and tools"], farm: ["Horta e cozinha", "Farm and kitchen"], blocks: ["Blocos e móveis", "Blocks and furniture"], other: ["Outros", "Other"] },
@@ -25,7 +25,7 @@
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", DISCORD = "https://discord.gg/Am4XJ73Thz", MAIL = "deadzcraft.mod@gmail.com", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=71b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=72a`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
@@ -206,6 +206,35 @@
     async guia(k) {
       await get("guide"); const G = D.guide.guide, c = G.find(x => x.id === k) || G[0], im = { start: "start", health: "health", weapons: "weapons", base: "base", car: "car", radio: "radio", haven: "market", raiders: "camp", tips: "street" };
       show(`<div class="wrap"><div class="book"><aside>${G.map(x => `<a href="#guia-${x.id}"${x === c ? ' aria-current="page"' : ""}>${t(x.name)}</a>`).join("")}</aside><div><img class="cover" src="img/place/${im[c.id]}.webp" alt=""><h1 style="margin-bottom:24px">${t(c.name)}</h1>${c.pages.map(p => `<article><h2>${t(p.name)}</h2>${para(p.body)}<dl>${fact(p, ["cause", "sign", "cure", "life", "hit", "weak", "kill", "where", "need", "care", "loot"])}</dl></article>`).join("")}</div></div></div>`, t(c.name));
+    },
+
+    /* linha do tempo: o que está no meio da tela manda no painel, na cor e na lua do fundo */
+    async atualizacoes(k) {
+      await get("log"); const F = D.log.log, E = F.flatMap((f, i) => f.v.map(e => ({ ...e, f: i }))), old = e => e.v.includes("."), nm = e => old(e) ? e.v : `beta ${e.v}`;
+      const day = d => l ? new Date(d.split("/").reverse().join("-") + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : d; let n = 0;
+      show(`<div class="tl"><div class="tl-back" aria-hidden="true"><div class="tl-sky">${[...new Set(F.map(f => f.moon))].map(m => `<img src="img/moon/${m}.webp" alt="" data-m="${m}">`).join("")}</div></div>
+      <div class="wrap tl-top"><h1>${u("tabs", "atualizacoes")}</h1><p>${X(`Do primeiro corte de katana até hoje: ${E.length} versões, uma por uma. Role a tela e veja o mod crescer.`, `From the first katana cut to today: ${E.length} versions, one by one. Scroll and watch the mod grow.`)}</p></div>
+      <div class="wrap tl-cols"><aside class="tl-now"><p class="tl-v" aria-hidden="true"><small></small><b></b></p><p class="tl-d"></p><p class="tl-p"></p>
+        <ul class="tl-n"><li><b data-n="0"></b>${X("itens e blocos", "items and blocks")}</li><li><b data-n="1"></b>${X("missões", "missions")}</li></ul>
+        <nav class="tl-go" aria-label="${X("Fases do mod", "Phases of the mod")}">${F.map((f, i) => `<button type="button" data-f="${i}">${t(f.name)}</button>`).join("")}</nav></aside>
+      <div class="tl-list"><i class="tl-line"><i></i></i>${F.map((f, i) => `<section data-moon="${f.moon}"><header class="tl-f" id="fase-${i}"><h2>${t(f.name)}</h2><p>${t(f.text)}</p></header>${f.v.map(e => `<article class="tl-e${e.img ? " pic" : ""}" id="v-${e.v}" data-e="${n++}"><div><p class="tl-w"><b>${nm(e)}</b> <time>${day(e.d)}</time></p><h3>${t(e.t)}</h3><ul>${e.l.map(x => `<li>${t(x)}</li>`).join("")}</ul></div>${e.img ? `<figure><img src="img/${e.img[0]}.webp" width="${e.img[1]}" height="${e.img[2]}" alt="${t(e.t)}" loading="lazy">${e.now ? `<figcaption>${X("Foto de hoje", "Photo from today")}</figcaption>` : ""}</figure>` : ""}</article>`).join("")}</section>`).join("")}</div></div></div>`, u("tabs", "atualizacoes"));
+      const root = $(".tl"), arts = $$(".tl-e", root), line = $(".tl-line i", root), list = $(".tl-list", root), sky = $$(".tl-sky img", root), go = $$(".tl-go button", root), cnt = $$("[data-n]", root), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let cur = -1, phase = -1, wait = 0, shown = [0, 0], goal = [0, 0], tick = 0;
+      const roll = () => { tick = 0; let more = false; goal.forEach((g, i) => { const d = g - shown[i]; shown[i] = calm || Math.abs(d) < 1 ? g : shown[i] + d * .18; if (shown[i] !== g) more = true; cnt[i].textContent = num(Math.round(shown[i])); }); if (more) tick = requestAnimationFrame(roll); };
+      const pick = i => {
+        if (i === cur) return; cur = i; const e = E[i]; $(".tl-v small", root).textContent = old(e) ? X("versão", "version") : "beta"; $(".tl-v b", root).textContent = e.v; $(".tl-d", root).textContent = day(e.d); $(".tl-p", root).textContent = F[e.f].name[l];
+        arts.forEach((a, n) => { a.classList.toggle("on", n <= i); a.classList.toggle("here", n === i); }); goal = e.n; if (!tick) tick = requestAnimationFrame(roll);
+        if (e.f !== phase) { phase = e.f; root.dataset.moon = F[phase].moon; sky.forEach(m => m.classList.toggle("on", m.dataset.m === F[phase].moon)); go.forEach((b, n) => b.toggleAttribute("aria-current", n === phase)); }
+      };
+      const step = () => {
+        wait = 0; if (!root.isConnected) { removeEventListener("scroll", ask); removeEventListener("resize", size); return; }
+        const y = innerHeight * .5; let a = 0, b = arts.length - 1; while (a < b) { const m = (a + b + 1) >> 1; arts[m].getBoundingClientRect().top <= y ? a = m : b = m - 1; }
+        pick(scrollY + innerHeight >= document.documentElement.scrollHeight - 4 ? arts.length - 1 : a); const q = list.getBoundingClientRect(); line.style.height = Math.max(0, Math.min(q.height, y - q.top)) + "px";
+      };
+      const ask = () => { wait ||= requestAnimationFrame(step); }, size = () => { root.style.setProperty("--h", $("body>header").offsetHeight + "px"); ask(); };
+      addEventListener("scroll", ask, { passive: true }); addEventListener("resize", size); size(); step();
+      const jump = (el, far) => el && scrollTo({ top: scrollY + el.getBoundingClientRect().top - $("body>header").offsetHeight - (innerWidth < 861 ? 96 : 40), behavior: far || calm ? "auto" : "smooth" });
+      go.forEach(b => b.onclick = () => jump($(`#fase-${b.dataset.f}`))); if (k) requestAnimationFrame(() => requestAnimationFrame(() => jump(document.getElementById("v-" + k), true)));
     },
   };
 
