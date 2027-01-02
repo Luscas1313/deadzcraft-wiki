@@ -9,7 +9,7 @@
   const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const num = n => n.toLocaleString(l ? "en-US" : "pt-BR");
   const U = {
-    tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], luas: ["Luas", "Moons"], armas: ["Armas", "Weapons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], comercio: ["Comércio", "Traders"], guia: ["Guia", "Guide"], atualizacoes: ["Atualizações", "Updates"] },
+    tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], comercio: ["Comércio", "Traders"], armas: ["Armas", "Weapons"], luas: ["Luas", "Moons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], guia: ["Guia", "Guide"], atualizacoes: ["Atualizações", "Updates"] },
     type: { common: ["Comum", "Common"], armor: ["Blindado", "Armored"], brute: ["Bruto", "Brute"], rad: ["Radioativo", "Radioactive"], special: ["Especial", "Special"], below: ["Subterrâneo", "Underground"], boss: ["Chefe", "Boss"] },
     rank: { common: ["Comum", "Common"], uncommon: ["Incomum", "Uncommon"], rare: ["Raro", "Rare"], epic: ["Épico", "Epic"], legendary: ["Lendário", "Legendary"] },
     cat: { guns: ["Armas de fogo", "Firearms"], melee: ["Armas brancas", "Melee"], ammo: ["Munição e acessórios", "Ammo and attachments"], parts: ["Peças de arma e de carro", "Gun and car parts"], wear: ["Roupas e mochilas", "Clothing and bags"], supplies: ["Comida, remédio e ferramentas", "Food, medicine and tools"], farm: ["Horta e cozinha", "Farm and kitchen"], blocks: ["Blocos e móveis", "Blocks and furniture"], other: ["Outros", "Other"] },
@@ -25,7 +25,7 @@
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", DISCORD = "https://discord.gg/Am4XJ73Thz", MAIL = "deadzcraft.mod@gmail.com", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=72a`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=72b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
@@ -58,16 +58,18 @@
       show(`<div class="hero"><div class="wrap"><img src="img/logo.webp" alt="Dead Z Craft" width="420" height="279"><p>${X("Tudo sobre o mod de sobrevivência zumbi: cada infectado, cada arma e cada lua, com os números tirados do próprio jogo.", "Everything about the zombie survival mod: every infected, every gun and every moon, with numbers taken from the game itself.")}</p>
       <p class="dl"><a class="get big" href="${SITE}" target="_blank" rel="noopener"><img src="img/curseforge.svg" alt="" width="34" height="34"><span>${X("Baixar no CurseForge", "Download on CurseForge")}</span></a><a class="get big dc" href="${DISCORD}" target="_blank" rel="noopener"><img src="img/discord.svg" alt="" width="34" height="34"><span>${X("Entrar no Discord", "Join the Discord")}</span></a>${PENDING ? `<small>${X("O mod está em análise no CurseForge. A página abre assim que for aprovado.", "The mod is under review on CurseForge. The page opens as soon as it is approved.")}</small>` : ""}</p>
       <ul class="facts">${f.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ul></div></div>
-      <div class="wrap"><div class="doors">
+      <div class="wrap"><div class="doors top">
       ${door("infectados", "infectados", X("Vida, fraqueza e modelo 3D", "Health, weakness and 3D model"), img("mob/160") + img("mob/56") + img("mob/21"), "trio special")}
+      ${door("comercio", "comercio", X("Quem são os sobreviventes e quanto cobram", "Meet the survivors and their prices"), img("capa/74") + img("capa/77") + img("capa/72"), "crew")}
+      ${door("armas", "armas", X("Dano, alcance e barulho", "Damage, range and noise"), img("capa/awm") + img("capa/spas_12") + img("capa/ak74"), "arms armor")}
+      </div><div class="doors">
       ${door("luas", "luas", X("O que vem em cada cor", "What each color brings"), img("moon/blood"))}
-      ${door("armas", "armas", X("Dano, alcance e barulho", "Damage, range and noise"), gunPic("ak74"), "guns armor")}
       ${door("itens", "itens", X("Para que serve e onde achar", "What it does and where to find it"), img("place/health"))}
       ${door("receitas", "receitas", X("Como fazer cada coisa", "How to make everything"), img("place/base"))}
       ${door("lugares", "lugares", X("O que tem e quem mora lá", "What is there and who lives in it"), img("place/metropolis"))}
       ${door("missoes", "missoes", X("Os 112 chamados do rádio", "All 112 radio calls"), img("place/radio"))}
-      ${door("comercio", "comercio", X("Preços de cada vendedor", "Every trader's prices"), img("place/market"))}
       ${door("guia", "guia", X("Como sobreviver do primeiro dia em diante", "How to survive from day one"), img("place/start"))}
+      ${door("atualizacoes", "atualizacoes", X("O mod crescendo, versão por versão", "The mod growing, version by version"), img("moon/black"))}
       </div>
       <section class="gap"><h2>${X("Primeira vez? Leia isto", "First time? Read this")}</h2><div class="cols">${g.slice(0, 3).map(p => `<div><h3>${t(p.name)}</h3><div style="margin-top:8px">${para(p.body)}</div></div>`).join("")}</div></section></div>`);
     },
