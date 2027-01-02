@@ -9,7 +9,7 @@
   const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const num = n => n.toLocaleString(l ? "en-US" : "pt-BR");
   const U = {
-    tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], comercio: ["Comércio", "Traders"], armas: ["Armas", "Weapons"], luas: ["Luas", "Moons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], guia: ["Guia", "Guide"], atualizacoes: ["Atualizações", "Updates"] },
+    tabs: { inicio: ["Início", "Home"], infectados: ["Infectados", "Infected"], comercio: ["Comércio", "Traders"], armas: ["Armas", "Weapons"], luas: ["Luas", "Moons"], itens: ["Itens", "Items"], receitas: ["Receitas", "Recipes"], lugares: ["Lugares", "Places"], missoes: ["Missões", "Missions"], guia: ["Guia", "Guide"], atualizacoes: ["Atualizações", "Updates"], avaliacoes: ["Avaliações", "Reviews"] },
     type: { common: ["Comum", "Common"], armor: ["Blindado", "Armored"], brute: ["Bruto", "Brute"], rad: ["Radioativo", "Radioactive"], special: ["Especial", "Special"], below: ["Subterrâneo", "Underground"], boss: ["Chefe", "Boss"] },
     rank: { common: ["Comum", "Common"], uncommon: ["Incomum", "Uncommon"], rare: ["Raro", "Rare"], epic: ["Épico", "Epic"], legendary: ["Lendário", "Legendary"] },
     cat: { guns: ["Armas de fogo", "Firearms"], melee: ["Armas brancas", "Melee"], ammo: ["Munição e acessórios", "Ammo and attachments"], parts: ["Peças de arma e de carro", "Gun and car parts"], wear: ["Roupas e mochilas", "Clothing and bags"], supplies: ["Comida, remédio e ferramentas", "Food, medicine and tools"], farm: ["Horta e cozinha", "Farm and kitchen"], blocks: ["Blocos e móveis", "Blocks and furniture"], other: ["Outros", "Other"] },
@@ -21,11 +21,13 @@
     job: { kill: ["Matar", "Kill"], visit: ["Visitar", "Visit"], clear: ["Limpar", "Clear"], loot: ["Vasculhar", "Loot"], give: ["Entregar", "Deliver"], carry: ["Encomenda", "Courier"], nights: ["Sobreviver noites", "Survive nights"], waves: ["Lua", "Moon"], drop: ["Suprimentos", "Supply drop"], hold: ["Defender", "Defend"], hunt: ["Caçada", "Hunt"], cache: ["Caixa enterrada", "Buried cache"], find: ["Resgate", "Rescue"] },
     tier: [null, ["Nível 1", "Tier 1"], ["Nível 2", "Tier 2"], ["Nível 3", "Tier 3"]],
     tone: [["Sujo", "Dirty"], ["Podre", "Rotten"], ["Morto há meses", "Long dead"], ["Outra pintura", "Other look"], ["Ainda limpo", "Still clean"]],
+    played: [["Menos de 1 hora", "Under 1 hour"], ["De 1 a 5 horas", "1 to 5 hours"], ["De 5 a 20 horas", "5 to 20 hours"], ["Mais de 20 horas", "Over 20 hours"]],
     runs: [["Nunca corre", "Never runs"], ["Alguns correm", "Some run"], ["Investida", "Charges"], ["Corre no ataque", "Sprints to attack"]],
   };
   const X = (a, b) => l ? b : a, u = (g, k) => t(U[g][k]);
   const SITE = "https://www.curseforge.com/minecraft/mc-mods/dead-z-craft", DISCORD = "https://discord.gg/Am4XJ73Thz", MAIL = "deadzcraft.mod@gmail.com", PENDING = true; /* false quando o CurseForge aprovar: some o aviso */
-  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=72b`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
+  const RATE = "https://dead-z-avaliacoes.gregze66.workers.dev", APP = "1588592336462680129"; /* avaliações: endereço do serviço na Cloudflare e id público do aplicativo no Discord */
+  const D = {}, load = {}; const get = n => load[n] ||= fetch(`data/${n}.json?v=73`).then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => D[n] = j);
   let item = {}, mobs = [], gun = {}, makes = {}, uses = {}, seen = new Set(store.get("seen", []));
   const slug = s => s.replace(/_/g, "-"), tela = $("#tela"); let view3d;
   const link = (id) => item[id] ? `#item-${slug(id)}` : null;
@@ -39,6 +41,11 @@
   const show = (html, title) => { stop(); tela.innerHTML = html; document.title = title ? `${title} · Dead Z Craft Wiki` : "Dead Z Craft Wiki"; };
   const chips = (id, list, now) => list.map(([k, n, c]) => `<button type="button" class="chip ${c || ""}" data-${id}="${k}" aria-pressed="${k === now}">${n}</button>`).join("");
   const mobNo = m => String(m.n).padStart(3, "0");
+
+  const star = '<svg viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 0h1v2h1v2h4v1h-1v1h-1v2h0v1h1v2h-1v-1h-1v-1h-1v-1h-3v1h-1v1h-1v1h-1v-2h1v-1h0v-2h-1v-1h-1v-1h4v-2h1z"/></svg>';
+  /* volta do login do Discord: o endereço traz o acesso, que fica só nesta aba do navegador */
+  const sess = { get(k) { try { return sessionStorage.getItem("dzc-" + k); } catch { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem("dzc-" + k) : sessionStorage.setItem("dzc-" + k, v); } catch { } } }, back = { msg: "" };
+  if (/^#(.*&)?(access_token|error)=/.test(location.hash)) { const h = new URLSearchParams(location.hash.slice(1)), s = sess.get("state"); sess.set("state", null); if (s && h.get("state") === s) { if (h.get("access_token")) sess.set("token", h.get("access_token")); else back.msg = "denied"; } history.replaceState(null, "", location.pathname + location.search + "#avaliacoes"); }
 
   /* ---------- receitas ---------- */
   function recipe(r, big) {
@@ -62,7 +69,7 @@
       ${door("infectados", "infectados", X("Vida, fraqueza e modelo 3D", "Health, weakness and 3D model"), img("mob/160") + img("mob/56") + img("mob/21"), "trio special")}
       ${door("comercio", "comercio", X("Quem são os sobreviventes e quanto cobram", "Meet the survivors and their prices"), img("capa/74") + img("capa/77") + img("capa/72"), "crew")}
       ${door("armas", "armas", X("Dano, alcance e barulho", "Damage, range and noise"), img("capa/awm") + img("capa/spas_12") + img("capa/ak74"), "arms armor")}
-      </div><div class="doors">
+      </div><div class="doors rest">
       ${door("luas", "luas", X("O que vem em cada cor", "What each color brings"), img("moon/blood"))}
       ${door("itens", "itens", X("Para que serve e onde achar", "What it does and where to find it"), img("place/health"))}
       ${door("receitas", "receitas", X("Como fazer cada coisa", "How to make everything"), img("place/base"))}
@@ -70,6 +77,7 @@
       ${door("missoes", "missoes", X("Os 112 chamados do rádio", "All 112 radio calls"), img("place/radio"))}
       ${door("guia", "guia", X("Como sobreviver do primeiro dia em diante", "How to survive from day one"), img("place/start"))}
       ${door("atualizacoes", "atualizacoes", X("O mod crescendo, versão por versão", "The mod growing, version by version"), img("moon/black"))}
+      ${door("avaliacoes", "avaliacoes", X("O que quem jogou achou", "What players think"), img("place/street") + `<span class="st" aria-hidden="true">${star.repeat(5)}</span>`, "rate")}
       </div>
       <section class="gap"><h2>${X("Primeira vez? Leia isto", "First time? Read this")}</h2><div class="cols">${g.slice(0, 3).map(p => `<div><h3>${t(p.name)}</h3><div style="margin-top:8px">${para(p.body)}</div></div>`).join("")}</div></section></div>`);
     },
@@ -237,6 +245,69 @@
       addEventListener("scroll", ask, { passive: true }); addEventListener("resize", size); size(); step();
       const jump = (el, far) => el && scrollTo({ top: scrollY + el.getBoundingClientRect().top - $("body>header").offsetHeight - (innerWidth < 861 ? 96 : 40), behavior: far || calm ? "auto" : "smooth" });
       go.forEach(b => b.onclick = () => jump($(`#fase-${b.dataset.f}`))); if (k) requestAnimationFrame(() => requestAnimationFrame(() => jump(document.getElementById("v-" + k), true)));
+    },
+
+    /* avaliações: uma por conta do Discord. A lista se atualiza sozinha enquanto a página está aberta */
+    async avaliacoes() {
+      const S = P.avaliacoes.s ||= { stars: 0, me: null, msg: "", edit: false }, token = () => sess.get("token"); S.list = []; S.rev = 0; S.more = false; S.fail = false;
+      const ago = ms => { const d = (ms - Date.now()) / 1000, f = new Intl.RelativeTimeFormat(l ? "en" : "pt-BR", { numeric: "auto" }); for (const [n, k] of [[31536000, "year"], [2592000, "month"], [86400, "day"], [3600, "hour"], [60, "minute"]]) if (Math.abs(d) >= n) return f.format(Math.round(d / n), k); return X("agora", "just now"); };
+      const row = n => `<span class="st" role="img" aria-label="${n} ${X("de 5 estrelas", "out of 5 stars")}">${[1, 2, 3, 4, 5].map(i => i <= n ? star : star.replace("<svg", '<svg class="no"')).join("")}</span>`;
+      const face = k => { let h = 0; for (const c of k) h = h * 31 + c.charCodeAt(0) >>> 0; const c = mobs.filter(m => m.type !== "boss"); return `<img src="img/mob/${c[h % c.length].id}.webp" alt="" loading="lazy">`; };
+      const WHY = {
+        login: ["Seu login venceu. Entre de novo.", "Your login expired. Sign in again."], stars: ["Escolha de 1 a 5 estrelas.", "Pick 1 to 5 stars."], played: ["Diga quanto tempo você jogou.", "Tell us how long you played."], short: ["Escreva pelo menos 10 letras.", "Write at least 10 characters."], long: ["Passou de 600 letras.", "Over 600 characters."],
+        link: ["Sem links na avaliação.", "No links in reviews."], words: ["Tem uma ofensa no texto. Tire e tente de novo.", "There is a slur in the text. Remove it and try again."], new: ["Sua conta do Discord precisa ter mais de 7 dias.", "Your Discord account must be over 7 days old."], ban: ["Esta conta não pode avaliar.", "This account cannot post reviews."], wait: ["Espere uns segundos e tente de novo.", "Wait a few seconds and try again."],
+        denied: ["Você não autorizou o login.", "You did not authorize the login."], discord: ["O Discord não respondeu. Tente de novo.", "Discord did not answer. Try again."] };
+      const ask = async (m, path, body) => { let r; try { r = await fetch(RATE + path, { method: m, headers: { ...(token() && path !== "/reviews" && !path.startsWith("/reviews?") ? { authorization: "Bearer " + token() } : {}), ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); } catch { throw Error("net"); } const j = await r.json().catch(() => ({})); if (r.ok) return j; if (r.status === 401) { sess.set("token", null); S.me = null; } throw Error(j.error || "net"); };
+      const why = e => t(WHY[e.message] || ["Não deu certo agora. Tente de novo.", "That did not work. Try again."]);
+
+      show(`<div class="wrap"><div class="head"><h1>${u("tabs", "avaliacoes")}</h1><p>${X("O que quem jogou achou do Dead Z Craft. Uma avaliação por pessoa.", "What players think of Dead Z Craft. One review per person.")}</p></div>
+      <div class="rv"><aside id="rv-sum"></aside><div><section id="rv-me"></section><div id="rv-list" aria-live="polite"><p>${X("Carregando as avaliações…", "Loading reviews…")}</p></div><button type="button" class="chip" id="rv-more" hidden>${X("Ver mais", "Show more")}</button></div></div></div>`, u("tabs", "avaliacoes"));
+      const root = $(".rv"), sum = $("#rv-sum"), mine = $("#rv-me"), box = $("#rv-list"), more = $("#rv-more");
+
+      const card = (r, fresh) => `<article class="rv-c${fresh ? " new" : ""}${S.me?.mine?.k === r.k ? " own" : ""}" data-k="${esc(r.k)}"><i>${face(r.k)}</i><div><div class="rv-h"><b>${esc(r.name)}</b>${row(r.stars)}</div><p>${esc(r.body).replace(/\n/g, "<br>")}</p><small>${X("Jogou", "Played")}: ${t(U.played[r.played]).toLowerCase()} · <time datetime="${new Date(r.at).toISOString()}">${ago(r.at)}</time>${r.edited ? X(", editada", ", edited") : ""}${S.me?.admin && S.me.mine?.k !== r.k ? `<button type="button" data-del="${esc(r.k)}">${X("Apagar", "Delete")}</button><button type="button" data-del="${esc(r.k)}" data-ban="1">${X("Apagar e bloquear", "Delete and block")}</button>` : ""}</small></div></article>`;
+      const top = () => {
+        const d = S.data; if (!d) return; const mx = Math.max(1, ...d.dist);
+        sum.innerHTML = `<p class="rv-n">${d.total ? `<b>${num(Math.round(d.avg * 10) / 10)}</b>` : ""}<span>${row(Math.round(d.avg))}${d.total === 1 ? X("1 avaliação", "1 review") : `${num(d.total)} ${X("avaliações", "reviews")}`}</span></p><div class="rv-b">${[5, 4, 3, 2, 1].map(n => `<button type="button" data-s="${n}" aria-pressed="${S.stars === n}" ${d.dist[n - 1] || S.stars === n ? "" : "disabled"} aria-label="${n} ${X("estrelas", "stars")}: ${d.dist[n - 1]}"><span>${n}</span>${star}<u><i style="width:${d.dist[n - 1] / mx * 100}%"></i></u><span>${num(d.dist[n - 1])}</span></button>`).join("")}</div>${S.stars ? `<button type="button" class="chip" data-s="0">${X("Ver todas", "Show all")}</button>` : ""}`;
+        $$("[data-s]", sum).forEach(b => b.onclick = () => { const n = +b.dataset.s; S.stars = S.stars === n ? 0 : n; S.rev = 0; pull(true); });
+      };
+      const draw = fresh => {
+        box.innerHTML = S.list.map(r => card(r, fresh?.has(r.k))).join("") || `<p class="rv-0">${S.stars ? X("Ninguém deu essa nota.", "Nobody gave this score.") : X("Ninguém avaliou ainda. A primeira pode ser a sua.", "No reviews yet. Yours can be the first.")}</p>`; more.hidden = !S.more;
+        $$("[data-del]", box).forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = X("Tem certeza?", "Are you sure?"); return; } b.disabled = true; try { await ask("DELETE", `/review?k=${encodeURIComponent(b.dataset.del)}${b.dataset.ban ? "&ban=1" : ""}`); await pull(true); } catch (e) { b.disabled = false; b.textContent = why(e); } });
+      };
+      let busy = 0;
+      const pull = async (all) => {
+        const my = ++busy; try {
+          const d = await ask("GET", `/reviews?rev=${all ? 0 : S.rev}${S.stars ? "&stars=" + S.stars : ""}`); if (my !== busy || !root.isConnected) return; const was = S.fail; S.fail = false; if (d.same) { if (was) { top(); draw(); } return; }
+          const old = new Set(S.list.map(r => r.k)), fresh = S.rev && !all ? new Set(d.list.filter(r => !old.has(r.k)).map(r => r.k)) : null; S.data = d; S.rev = d.rev; S.list = d.list; S.more = d.more; top(); draw(fresh);
+        } catch { if (my === busy && root.isConnected && !S.list.length) { S.fail = true; box.innerHTML = `<p class="rv-0">${X("As avaliações não carregaram. A página tenta de novo sozinha.", "Reviews did not load. The page will retry on its own.")}</p>`; } }
+      };
+      more.onclick = async () => { more.disabled = true; try { const d = await ask("GET", `/reviews?from=${S.list.length}${S.stars ? "&stars=" + S.stars : ""}`), old = new Set(S.list.map(r => r.k)); S.list.push(...d.list.filter(r => !old.has(r.k))); S.more = d.more; draw(); } catch { } more.disabled = false; };
+
+      const login = () => { const s = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join(""); sess.set("state", s); location.href = "https://discord.com/oauth2/authorize?" + new URLSearchParams({ client_id: APP, response_type: "token", redirect_uri: location.origin + location.pathname, scope: "identify", state: s }); };
+      const note = m => m ? `<p class="rv-m" role="alert">${m}</p>` : "";
+      const mePaint = () => {
+        const m = S.me?.mine;
+        if (!token()) mine.innerHTML = `<h2>${X("Já jogou? Conta como foi", "Played it? Tell us how it went")}</h2><p>${X("Entre com o Discord para avaliar. A gente só recebe o seu nome e o número da conta, para ter uma avaliação por pessoa. Na página aparece só o nome.", "Sign in with Discord to review. We only get your name and account number, to keep one review per person. Only the name shows on the page.")}</p>${note(S.msg)}<button type="button" class="get dc" id="rv-in"><img src="img/discord.svg" alt="" width="26" height="26"><span>${X("Entrar com o Discord", "Sign in with Discord")}</span></button>`;
+        else if (!S.me) mine.innerHTML = `<p>${X("Entrando…", "Signing in…")}</p>${note(S.msg)}`;
+        else if (m && !S.edit) mine.innerHTML = `<h2>${X("Sua avaliação", "Your review")}</h2><p>${row(m.stars)}</p><p>${esc(m.body).replace(/\n/g, "<br>")}</p>${note(S.msg)}<div class="rv-a"><button type="button" class="chip" id="rv-ed">${X("Editar", "Edit")}</button><button type="button" class="chip" id="rv-rm">${X("Apagar", "Delete")}</button><button type="button" class="chip" id="rv-out">${X("Sair", "Sign out")}</button></div>`;
+        else {
+          const v = S.draft || m || { stars: 0, played: -1, body: "" };
+          mine.innerHTML = `<form><h2>${m ? X("Mudar sua avaliação", "Change your review") : X(`${esc(S.me.name)}, o que você achou?`, `${esc(S.me.name)}, what did you think?`)}</h2>
+          <fieldset class="rv-s"><legend>${X("Nota", "Score")}</legend><div>${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="rv-s${n}" value="${n}" ${v.stars === n ? "checked" : ""}><label for="rv-s${n}" title="${n}"><span class="off">${n} ${X(n > 1 ? "estrelas" : "estrela", n > 1 ? "stars" : "star")}</span>${star}</label>`).join("")}</div></fieldset>
+          <fieldset class="rv-t"><legend>${X("Quanto você jogou", "How long you played")}</legend>${U.played.map((p, n) => `<label class="chip"><input type="radio" name="played" value="${n}" ${v.played === n ? "checked" : ""}>${t(p)}</label>`).join("")}</fieldset>
+          <label class="rv-x"><span>${X("Sua opinião", "Your opinion")}</span><textarea name="body" maxlength="600" rows="4" placeholder="${X("O que você gostou? O que falta melhorar?", "What did you like? What needs work?")}">${esc(v.body)}</textarea></label>
+          ${note(S.msg)}<div class="rv-a"><button class="get" id="rv-go">${m ? X("Salvar", "Save") : X("Publicar avaliação", "Publish review")}</button>${m ? `<button type="button" class="chip" id="rv-no">${X("Cancelar", "Cancel")}</button>` : `<button type="button" class="chip" id="rv-out">${X("Sair", "Sign out")}</button>`}<output>${[...v.body].length}/600</output></div></form>`;
+          const f = $("form", mine), read = () => { const d = new FormData(f); return { stars: +d.get("stars") || 0, played: d.has("played") ? +d.get("played") : -1, body: String(d.get("body") || "") }; };
+          f.oninput = () => { S.draft = read(); $("output", f).textContent = [...S.draft.body].length + "/600"; $(".rv-m", f)?.remove(); };
+          f.onsubmit = async e => { e.preventDefault(); const d = read(), bad = !d.stars ? "stars" : d.played < 0 ? "played" : [...d.body.trim()].length < 10 ? "short" : ""; S.draft = d; if (bad) { S.msg = t(WHY[bad]); mePaint(); return; } $("#rv-go").disabled = true; try { S.me.mine = (await ask("PUT", "/review", d)).mine; S.edit = false; S.draft = null; S.msg = X("Publicada. Valeu!", "Published. Thank you!"); mePaint(); S.msg = ""; S.stars = 0; await pull(true); } catch (x) { S.msg = why(x); mePaint(); S.msg = ""; } };
+        }
+        const on = (id, f) => { const b = $(id, mine); if (b) b.onclick = f; };
+        on("#rv-in", login); on("#rv-out", () => { sess.set("token", null); S.me = S.draft = null; S.edit = false; S.msg = ""; mePaint(); draw(); }); on("#rv-ed", () => { S.edit = true; S.draft = null; S.msg = ""; mePaint(); }); on("#rv-no", () => { S.edit = false; S.draft = null; S.msg = ""; mePaint(); });
+        on("#rv-rm", async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = X("Apagar mesmo?", "Really delete?"); return; } b.disabled = true; try { await ask("DELETE", "/review"); S.me.mine = null; S.msg = X("Apagada.", "Deleted."); } catch (x) { S.msg = why(x); } mePaint(); S.msg = ""; await pull(true); });
+      };
+      if (back.msg) { S.msg = t(WHY[back.msg]); back.msg = ""; } mePaint(); S.msg = "";
+      if (token() && !S.me) ask("GET", "/me").then(m => { S.me = m; }, e => { S.msg = why(e); if (token()) sess.set("token", null); }).then(() => { if (root.isConnected) { mePaint(); S.msg = ""; if (S.data) draw(); } });
+      await pull(true); const beat = setInterval(() => { if (!root.isConnected) return clearInterval(beat); if (!document.hidden && !$("[data-sure]", box)) pull(); }, 10000);
     },
   };
 
